@@ -35,8 +35,13 @@ def main():
         folder = "."
     path = os.path.join(folder, "entry.txt")
     data = validate(LINE).encode("utf-8")
-    with open(path, "wb") as f:
+    # Write via a temp file then rename, so entry.txt is never partial.
+    tmp = path + ".tmp"
+    with open(tmp, "wb") as f:
         f.write(data)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
     with open(path, "rb") as f:
         if f.read() != data:
             raise RuntimeError("entry.txt verification failed")
